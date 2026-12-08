@@ -43,14 +43,15 @@ DebeziumClient/
 
 ## Шаг 1. Подготовка и запуск инфраструктуры
 
-### 1. Скачивание JMX Exporter (если папка `jmx-exporter` ещё не заполнена)
+Запустить терминал из корня проекта
+
+### 1. Скачивание JMX Exporter
 ```bash
 mkdir -p jmx-exporter
-curl -L https://maven.org -o jmx-exporter/jmx_prometheus_javaagent.jar
+curl -fL https://github.com -o jmx-exporter/jmx_prometheus_javaagent.jar
 ```
 
 ### 2. Сборка и запуск контейнеров
-Из корневой директории проекта выполните:
 ```bash
 sudo docker compose up -d --build
 ```
@@ -69,18 +70,10 @@ curl -i -X POST -H "Accept:application/json" -H "Content-Type:application/json" 
 ```
 
 ### Проверка статуса коннектора
-Убедиться, что и коннектор, и его джоба (`tasks[0]`) находятся в состоянии `"RUNNING"`:
+Убедиться, что и коннектор, и его воркер находятся в состоянии `"RUNNING"`:
 ```bash
 curl -s http://localhost:8083/connectors/postgres-shop-connector/status
-```
-Ожидаемый ответ:
-```json
-{
-  "name": "postgres-shop-connector",
-  "connector": { "state": "RUNNING", "worker_id": "..." },
-  "tasks": [{ "id": 0, "state": "RUNNING", "worker_id": "..." }],
-  "type": "source"
-}
+
 ```
 
 ### Проверка созданных топиков в Kafka
@@ -95,7 +88,7 @@ sudo docker exec -it kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server loc
 ## Шаг 3. Проверка получения данных консьюмером
 
 ### 1. Просмотр логов клиента
-Подключитесь к выводу контейнера `debezium-client`:
+Подключиться к выводу контейнера `debezium-client`:
 ```bash
 sudo docker logs -f debezium-client
 ```
