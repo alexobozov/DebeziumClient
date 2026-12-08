@@ -69,13 +69,6 @@ curl -i -X POST -H "Accept:application/json" -H "Content-Type:application/json" 
   http://localhost:8083/connectors/ -d @connector-config.json
 ```
 
-### Проверка статуса коннектора
-Убедиться, что и коннектор, и его воркер находятся в состоянии `"RUNNING"`:
-```bash
-curl -s http://localhost:8083/connectors/postgres-shop-connector/status
-
-```
-
 ### Проверка созданных топиков в Kafka
 Убедиться, что в брокере создались топики только для таблиц `users` и `orders`:
 ```bash

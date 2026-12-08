@@ -51,9 +51,9 @@ services:
       STATUS_STORAGE_TOPIC: my_connect_statuses
       KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
       VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
-      # KAFKA_OPTS: "-javaagent:/jmx-exporter/jmx_prometheus_javaagent.jar=9404:/jmx-exporter/kafka-connect.yml"
-    # volumes:
-    #   - ./jmx-exporter:/jmx-exporter
+      KAFKA_OPTS: "-javaagent:/jmx-exporter/jmx_prometheus_javaagent.jar=9404:/jmx-exporter/kafka-connect.yml"
+    volumes:
+      - ./jmx-exporter:/jmx-exporter
 
   prometheus:
     image: dockerhub.timeweb.cloud/prom/prometheus:latest
@@ -72,7 +72,7 @@ services:
       - "3000:3000"
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_PASSWORD: 1qaz@WSX
     depends_on:
       - prometheus
 
