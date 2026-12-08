@@ -1,0 +1,20 @@
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+rules:
+  - pattern: "debezium.([^:]+)<type=connector-metrics, context=([^,]+), server=([^>]+)>([^:]+)"
+    name: "debezium_$1_$4"
+    labels:
+      context: "$2"
+      server: "$3"
+
+  - pattern: "kafka.connect<type=connector-task-metrics, connector=([^,]+), task=([^>]+)><>status"
+    name: "kafka_connect_task_status"
+    labels:
+      connector: "$1"
+      task: "$2"
+
+  - pattern: "kafka.connect<type=([^,]+), connector=([^>]+)><>([^:]+)"
+    name: "kafka_connect_$1_$3"
+    labels:
+      connector: "$2"
+
