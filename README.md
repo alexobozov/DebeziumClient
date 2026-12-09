@@ -3,9 +3,9 @@
 * **`postgres`** — БД с включённой логической репликацией (`wal_level=logical`). При первом запуске инициализируется скриптом `init.sql` (создаются таблицы `users` и `orders` с тестовыми данными).
 * **`kafka`** — брокер сообщений Apache Kafka в режиме KRaft (без Zookeeper).
 * **`connect`** — сервис Kafka Connect с плагином Debezium PostgreSQL Connector (`postgres-shop-connector`), который читает WAL-лог БД, отправляет события в Kafka и отдаёт JMX-метрики.
-* **`debezium-client`** — Java-приложение (консьюмер), которое подписывается на топики `shop.public.users` и `shop.public.orders`, десериализует события и выводит изменения в консоль.
-* **`prometheus`** — сервер мониторинга для сбора метрик с Kafka Connect.
-* **`grafana`** — система визуализации метрик и дашбордов.
+* **`debezium-client`** — консьюмер, который подписывается на топики `shop.public.users` и `shop.public.orders`, десериализует события и выводит изменения в консоль.
+* **`prometheus`** — сервер мониторинга для сбора метрик.
+* **`grafana`** — система визуализации метрик .
 
 ### Конфигурационные файлы
 
@@ -16,9 +16,9 @@
 
 ```text
 DebeziumClient/
-├── docker-compose.yaml                  # Оркестрация всех 6 сервисов
-├── Dockerfile                           # Многоступенчатая сборка Java-консьюмера (JDK 25)
-├── pom.xml                              # Зависимости Maven и сборка fat-JAR (maven-shade-plugin)
+├── docker-compose.yaml                  
+├── Dockerfile                           
+├── pom.xml                              
 ├── init.sql                             # Создание таблиц users, orders и тестовых записей
 ├── connector-config.json                # Конфигурация Debezium PostgreSQL Connector
 ├── prometheus.yml                       # Конфигурация сбора метрик Prometheus
@@ -27,20 +27,20 @@ DebeziumClient/
 │   └── kafka-connect.yml
 └── src/main/
     ├── resources/
-    │   └── application.properties       # Базовые настройки подключения к Kafka
+    │   └── application.properties       
     └── java/org/example/
-        ├── Main.java                    # Точка входа, запуск потоков консьюмеров
+        ├── Main.java                    
         ├── config/
-        │   └── KafkaModule.java         # DI-модуль Google Guice (биндинг свойств и консьюмеров)
+        │   └── KafkaModule.java         
         ├── consumer/
-        │   ├── AbstractConsumerTask.java # Абстрактный базовый класс опроса топиков (poll, shutdown)
-        │   └── CdcConsumerTask.java     # Типизированный обработчик CDC-событий
+        │   ├── AbstractConsumerTask.java 
+        │   └── CdcConsumerTask.java     
         ├── model/
-        │   ├── DebeziumEvent.java       # Модель конверта Debezium (payload: op, before, after)
+        │   ├── DebeziumEvent.java       # Модель конверта Debezium
         │   ├── User.java                # DTO-модель таблицы users
         │   └── Order.java               # DTO-модель таблицы orders
         └── serde/
-            └── DebeziumDeserializer.java # Типизированный Jackson-десериализатор
+            └── DebeziumDeserializer.java # Типизированный десериализатор
 ```
 
 ---
@@ -147,7 +147,7 @@ DELETE FROM orders WHERE product_name = 'Монитор 27';
 В терминале с логами `debezium-client` мгновенно отобразятся события с типом операции (`INSERT`, `UPDATE`, `DELETE`) и состоянием записи `before -> after`.
 
 ### 3. Нагрузочный тест (проверка всплеска событий на графиках)
-Для генерации резкого скачка метрик добавьте 10 000 записей одной транзакцией через `generate_series`:
+Для генерации резкого скачка метрик добавьте 1000 записей одной транзакцией через `generate_series`:
 ```bash
 sudo docker exec -it postgres psql -U postgres -d shop_db -c "
 INSERT INTO orders (user_id, product_name, quantity)
@@ -155,7 +155,7 @@ SELECT
     1 + (i % 4), 
     'Load Test Product #' || i, 
     1 + (i % 10)
-FROM generate_series(1, 10000) AS i;
+FROM generate_series(1, 1000) AS i;
 "
 ```
 После проверки пика на графиках в Grafana удалите сгенерированные тестовые записи (это также вызовет всплеск событий `DELETE`):
